@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#163D30">
+<title>Uji PWA Toko Roti</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;font:14px/1.5 system-ui,sans-serif;background:#F2F5F3;color:#1B2420}
+iframe{flex:1;width:100%;border:0}
+div{padding:8px 16px}
+#offline{background:#A52F22;color:#fff}
+#help{background:#fff;border-bottom:1px solid #D5DED9}
+a{color:#1F5C45;font-weight:700}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="offline" hidden>Tidak ada koneksi. Data belum bisa disimpan.</div>
+<div id="help" hidden>Aplikasi belum tampil. <a id="direct" target="_top">Buka langsung</a></div>
+<iframe id="app" title="Aplikasi" allow="web-share; clipboard-write; camera"></iframe>
+<script src="config.js"></script>
+<script>
+var frame = document.getElementById('app'), help = document.getElementById('help');
+var offline = document.getElementById('offline'), ready = false, loaded = false;
+function open() {
+  if (loaded || !navigator.onLine) return;
+  loaded = true;
+  frame.src = window.APP_URL;
+  setTimeout(function () { if (!ready) help.hidden = false; }, 20000);
+}
+function net() { offline.hidden = navigator.onLine; open(); }
+window.addEventListener('message', function (e) {
+  var host = '';
+  try { host = new URL(e.origin).hostname; } catch (err) {}
+  if (/\.googleusercontent\.com$/.test(host) && e.data && e.data.type === 'roti-ready') {
+    ready = true; help.hidden = true;
+  }
+});
+window.addEventListener('online', net);
+window.addEventListener('offline', net);
+document.getElementById('direct').href = window.APP_URL;
+net();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
